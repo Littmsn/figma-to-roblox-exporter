@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      font-family: Inter, sans-serif;
+      padding: 16px;
+      margin: 0;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h3 {
+      margin-top: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    p {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+    button {
+      background: #00A2FF;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s ease;
+    }
+    button:hover {
+      background: #0088D6;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #d32f2f;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h3>Roblox UI Exporter</h3>
+  <p>Select any frame or component layout in Figma, then export directly to a Roblox Model file.</p>
+  <button id="export">Export to .rbxmx</button>
+  <div id="status"></div>
+
+  <script>
+    document.getElementById('export').onclick = () => {
+      document.getElementById('status').innerText = "";
+      parent.postMessage({ pluginMessage: { type: 'export-rbxmx' } }, '*');
+    };
+
+    onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (msg.type === 'error') {
+        document.getElementById('status').innerText = msg.message;
+      } else if (msg.type === 'download-rbxmx') {
+        const blob = new Blob([msg.xmlData], { type: 'application/xml' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = msg.fileName || 'UI_Export.rbxmx';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }
+    };
+  </script>
+</body>
+</html>
